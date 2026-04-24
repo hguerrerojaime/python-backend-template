@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Python Backend Template API"
 readme = "README.md"
 requires-python = ">=3.13,<4.0"
-authors = [{ name = "Template Team" }]
+license = "MIT"
 dependencies = [
 	"fastapi>=0.116.1,<1.0.0",
 	"uvicorn[standard]>=0.35.0,<1.0.0",

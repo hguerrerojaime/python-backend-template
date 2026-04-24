@@ -65,36 +65,36 @@ docker-setup:
 docker-down:
 	docker compose down
 
-docker-test:
+docker-test: docker-setup
 	docker compose exec app make test
 
-docker-run-api:
+docker-run-api: docker-setup
 	docker compose --profile runtime up -d api
 
-docker-run-workflows:
+docker-run-workflows: docker-setup
 	docker compose --profile runtime up -d workflows
 
-docker-run-outbox:
+docker-run-outbox: docker-setup
 	docker compose --profile runtime up -d outbox
 
-docker-stop-runtime:
+docker-stop-runtime: docker-setup
 	docker compose --profile runtime stop api workflows
 
-docker-shell:
+docker-shell: docker-setup
 	docker compose exec app zsh
 
 ## ── Database migrations (Alembic) ───────────────────────────────────────────
 
 ## docker-db-revision [host]: Create a migration (usage: make docker-db-revision MESSAGE="create users")
-docker-db-revision:
+docker-db-revision: docker-setup
 	docker compose exec app make db-revision MESSAGE="$(MESSAGE)"
 
 ## docker-db-upgrade [host]: Apply all migrations (head)
-docker-db-upgrade:
+docker-db-upgrade: docker-setup
 	docker compose exec app make db-upgrade
 
 ## docker-db-downgrade [host]: Roll back one migration
-docker-db-downgrade:
+docker-db-downgrade: docker-setup
 	docker compose exec app make db-downgrade
 
 ## ── Build & test (inside container) ─────────────────────────────────────────
