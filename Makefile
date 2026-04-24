@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup down docker-setup docker-down docker-db-revision docker-db-upgrade docker-db-downgrade db-revision db-upgrade db-downgrade
+.PHONY: help setup down docker-setup docker-down docker-test docker-run-api docker-run-workflows docker-run-outbox docker-start-runtime docker-stop-runtime docker-shell docker-db-revision docker-db-upgrade docker-db-downgrade test run-api run-workflows run-outbox db-revision db-upgrade db-downgrade
 
 ## help: Show this help message and dev environment overview
 help:
@@ -18,6 +18,8 @@ help:
 	@echo "  3.  make docker-test                 run tests inside the container"
 	@echo "  4.  make docker-run-api              start the API runtime service"
 	@echo "  5.  make docker-run-workflows        start the Temporal worker service"
+	@echo "  6.  make docker-run-outbox           start the outbox runtime service"
+	@echo "  7.  make docker-stop-runtime         stop all runtime services"
 
 	@echo ""
 	@echo "VS Code Dev Container"
@@ -65,21 +67,31 @@ docker-setup:
 docker-down:
 	docker compose down
 
+## docker-test [host]: Run the test suite inside the app container
 docker-test: docker-setup
 	docker compose exec app make test
 
+## docker-run-api [host]: Start the API runtime service via Docker Compose
 docker-run-api: docker-setup
 	docker compose --profile runtime up -d api
 
+## docker-run-workflows [host]: Start the Temporal worker service via Docker Compose
 docker-run-workflows: docker-setup
 	docker compose --profile runtime up -d workflows
 
+## docker-run-outbox [host]: Start the outbox worker service via Docker Compose
 docker-run-outbox: docker-setup
 	docker compose --profile runtime up -d outbox
 
-docker-stop-runtime: docker-setup
-	docker compose --profile runtime stop api workflows
+## docker-start-runtime [host]: Start all runtime services via Docker Compose
+docker-start-runtime: docker-setup
+	docker compose --profile runtime up -d api workflows outbox
 
+## docker-stop-runtime [host]: Stop all runtime services
+docker-stop-runtime: docker-setup
+	docker compose --profile runtime stop api workflows outbox
+
+## docker-shell [host]: Open a shell inside the app container
 docker-shell: docker-setup
 	docker compose exec app zsh
 
@@ -99,18 +111,22 @@ docker-db-downgrade: docker-setup
 
 ## ── Build & test (inside container) ─────────────────────────────────────────
 
+## test [container]: Run the test suite
 test:
 	$(REQUIRE_CONTAINER)
 	uv run pytest
 
+## run-api [container]: Start the API process
 run-api:
 	$(REQUIRE_CONTAINER)
 	uv run python -m python_backend_template.boot.api
 
+## run-workflows [container]: Start the Temporal worker process
 run-workflows:
 	$(REQUIRE_CONTAINER)
 	uv run python -m python_backend_template.boot.workflows
 
+## run-outbox [container]: Start the outbox worker process
 run-outbox:
 	$(REQUIRE_CONTAINER)
 	uv run python -m python_backend_template.boot.outbox
