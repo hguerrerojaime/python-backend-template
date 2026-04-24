@@ -1,0 +1,54 @@
+{
+  "name": "Python Backend Template",
+  // Use the docker-compose.yml at the repo root so dev and DB start together
+  "dockerComposeFile": [
+    "../docker-compose.yml"
+  ],
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  // Install uv-managed dependencies after the container is created
+  "postCreateCommand": "uv sync --frozen --all-groups",
+  "remoteUser": "vscode",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // Python
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.black-formatter",
+        "charliermarsh.ruff",
+        "ms-python.debugpy",
+        // Docker
+        "ms-azuretools.vscode-docker",
+        // Database
+        "mtxr.sqltools",
+        "mtxr.sqltools-driver-pg",
+        // Utilities
+        "usernamehw.errorlens",
+        "eamodio.gitlens",
+        "GitHub.copilot-chat"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "python.defaultInterpreterPath": "/workspace/.venv/bin/python",
+        "python.terminal.activateEnvironment": true,
+        "editor.formatOnSave": true,
+        "[python]": {
+          "editor.defaultFormatter": "ms-python.black-formatter"
+        },
+        "sqltools.connections": [
+          {
+            "name": "python-backend-template-dev",
+            "driver": "PostgreSQL",
+            "host": "db",
+            "port": 5432,
+            "database": "app",
+            "username": "app",
+            "password": "app"
+          }
+        ]
+      }
+    }
+  }
+}

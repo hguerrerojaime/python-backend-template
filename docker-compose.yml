@@ -1,0 +1,88 @@
+x-app-base: &app-base
+  build:
+    context: .
+    dockerfile: Dockerfile.dev
+  restart: unless-stopped
+  volumes:
+    # Mount source code for live reloading — :cached improves performance on macOS
+    - .:/workspace:cached
+    # Isolate the virtual environment inside a named volume so the host
+    # filesystem (macOS) does not interfere with compiled packages
+    - venv:/workspace/.venv
+  environment:
+    DATABASE__DSN: postgresql+asyncpg://app:app@db:5432/app
+    POSTGRES_HOST: db
+    POSTGRES_PORT: 5432
+    POSTGRES_DB: app
+    POSTGRES_USER: app
+    POSTGRES_PASSWORD: app
+    INSIDE_DEV_CONTAINER: "true"
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  app:
+    <<: *app-base
+    container_name: python-backend-template-dev
+    command: tail -f /dev/null
+  api:
+    <<: *app-base
+    container_name: python-backend-template-api
+    profiles: [ "runtime" ]
+    command: uv run python -m python_backend_template.boot.api
+    ports:
+      - "8080:8080"
+  workflows:
+    <<: *app-base
+    container_name: python-backend-template-workflows
+    profiles: [ "runtime" ]
+    command: uv run python -m python_backend_template.boot.workflows
+  temporal:
+    image: temporalio/auto-setup:latest
+    container_name: temporal
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_USER: app
+      POSTGRES_PWD: app
+      POSTGRES_SEEDS: db
+      DYNAMIC_CONFIG_FILE_PATH: /etc/temporal/config/dynamicconfig/docker.yaml
+    ports:
+      - "7233:7233"
+
+  temporal-ui:
+    image: temporalio/ui:latest
+    container_name: temporal-ui
+    depends_on:
+      - temporal
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    ports:
+      - "9000:8080"
+  db:
+    image: postgres:16-alpine
+    container_name: python-backend-template-postgres
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/initdb/01-create-temporal-db.sql:/docker-entrypoint-initdb.d/01-create-temporal-db.sql:ro
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    ports:
+      # Expose to host so you can connect with a local DB client
+      - "5556:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U app -d app" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+volumes:
+  postgres_data:
+  venv:

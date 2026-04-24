@@ -1,0 +1,39 @@
+{
+    "configurations": [
+        {
+            "name": "Run API",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "python_backend_template.boot.api",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run Workflows",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "python_backend_template.boot.workflows",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "Run Outbox Engine",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "python_backend_template.boot.outbox",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "IPython shell",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "IPython",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "args": [
+                // "--no-autoindent"
+            ],
+            "env": {
+                "PYTHONBREAKPOINT": "pdb.set_trace"
+            }
+        }
+    ]
+}
